@@ -121,6 +121,17 @@ static void replaceAllNumlock(std::string& str) {
     }
 }
 
+static void replaceAllCapslock(std::string& str) {
+    const bool CAPSLOCKON = g_pHyprlock->m_bCapsLock;
+    const std::string capslockActive = CAPSLOCKON ? "on" : "off";
+    size_t pos = 0;
+
+    while ((pos = str.find("$CAPSLOCK", pos)) != std::string::npos) {
+        str.replace(pos, 10, capslockActive);
+        pos += capslockActive.length();
+    }
+}
+
 static void replaceAllLayout(std::string& str) {
     std::string layoutName = "error";
     const auto  LAYOUTIDX  = g_pHyprlock->m_uiActiveLayout;
@@ -233,6 +244,11 @@ IWidget::SFormatResult IWidget::formatString(std::string in) {
 
     if (in.contains("$NUMLOCK")) {
         replaceAllNumlock(in);
+        result.allowForceUpdate = true;
+    }
+
+    if (in.contains("$CAPSLOCK")) {
+        replaceAllCapslock(in);
         result.allowForceUpdate = true;
     }
 
